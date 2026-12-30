@@ -1,20 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Empty, ErrorState, Loading, PageTitle } from '@/components/states'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useSummary } from '@/application/store'
+import { EmptyState, ErrorState, Loading, PageTitle } from '@/components/states'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { api, type Store, type Summary } from '@/lib/api'
+import type { Store } from '@/domain/models'
 import { rupiah, today } from '@/lib/format'
 
 export default function Overview({ store }: { store: Store }) {
   const [date, setDate] = useState(() => today(store.timezone))
-  const { data, error, isPending, refetch } = useQuery({
-    queryKey: ['summary', date],
-    queryFn: () => api<Summary>('GET', `/reports/summary?date=${date}`),
-  })
+  const { data, error, isPending, refetch } = useSummary(date)
   const figures = data && [
-    ['Penjualan', rupiah(data.total)],
     ['Transaksi', String(data.order_count)],
     ['Tunai', rupiah(data.cash)],
     ['QRIS', rupiah(data.qris)],
@@ -40,17 +36,29 @@ export default function Overview({ store }: { store: Store }) {
       {isPending && <Loading />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data && (
-        <div className="grid gap-6">
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid gap-4">
+          <Card>
+            <CardHeader>
+              <CardDescription>Penjualan</CardDescription>
+              <CardTitle className="text-3xl font-bold tabular-nums md:text-4xl">{rupiah(data.total)}</CardTitle>
+            </CardHeader>
+          </Card>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {figures!.map(([label, value]) => (
-              <div key={label} className="rounded-xl border bg-card p-4">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-xl font-bold tabular-nums">{value}</dd>
-              </div>
+              <Card key={label} size="sm">
+                <CardHeader>
+                  <CardDescription>{label}</CardDescription>
+                  <CardTitle className="text-lg font-bold tabular-nums group-data-[size=sm]/card:text-lg">
+                    {value}
+                  </CardTitle>
+                </CardHeader>
+              </Card>
             ))}
-          </dl>
+          </div>
           {data.top_products.length === 0 ? (
-            <Empty>Belum ada penjualan yang tersinkron pada tanggal ini.</Empty>
+            <EmptyState image="cart" title="Belum ada penjualan">
+              Penjualan pada tanggal ini muncul di sini setelah aplikasi kasir tersinkron.
+            </EmptyState>
           ) : (
             <Card>
               <CardHeader>

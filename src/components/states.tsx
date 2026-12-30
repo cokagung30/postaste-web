@@ -1,29 +1,32 @@
-import { LoaderCircle } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Spinner } from '@/components/ui/spinner'
 
 export function Loading() {
   return (
-    <div role="status" className="flex min-h-40 items-center justify-center">
-      <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden />
-      <span className="sr-only">Memuat</span>
+    <div className="flex min-h-40 items-center justify-center">
+      <Spinner className="size-6 text-primary" aria-label="Memuat" />
     </div>
   )
 }
 
-export function ErrorText({ error }: { error: Error | null }) {
+export function ErrorAlert({ error }: { error: Error | null }) {
   if (!error) return null
   return (
-    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
-      {error.message}
-    </p>
+    <Alert variant="destructive">
+      <CircleAlert aria-hidden />
+      <AlertTitle>{error.message}</AlertTitle>
+    </Alert>
   )
 }
 
 export function ErrorState(props: { error: Error; onRetry: () => void; onSignOut?: () => void }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-3 p-8">
-      <ErrorText error={props.error} />
+      <ErrorAlert error={props.error} />
       <Button onClick={props.onRetry}>Coba lagi</Button>
       {props.onSignOut && (
         <Button variant="ghost" onClick={props.onSignOut}>
@@ -34,8 +37,24 @@ export function ErrorState(props: { error: Error; onRetry: () => void; onSignOut
   )
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">{children}</p>
+export function EmptyState(props: {
+  image: 'cart' | 'history' | 'menu'
+  title: string
+  children: string
+  action?: ReactNode
+}) {
+  return (
+    <Empty className="border bg-card py-12">
+      <EmptyHeader>
+        <EmptyMedia>
+          <img src={`/illustrations/${props.image}.webp`} alt="" className="h-36" />
+        </EmptyMedia>
+        <EmptyTitle className="text-base font-semibold">{props.title}</EmptyTitle>
+        <EmptyDescription>{props.children}</EmptyDescription>
+      </EmptyHeader>
+      {props.action && <EmptyContent>{props.action}</EmptyContent>}
+    </Empty>
+  )
 }
 
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
